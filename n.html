@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elite Journal | International Publication</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,400&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --journal-red: #b11e22;
+            --text-dark: #1a1a1a;
+            --bg-light: #fdfdfd;
+            --transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg-light); color: var(--text-dark); overflow-x: hidden; }
+
+        /* --- NAVIGATION --- */
+        header {
+            position: fixed; top: 0; width: 100%; height: 80px;
+            background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(20px);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 5%; z-index: 1000; border-bottom: 1px solid #ddd;
+        }
+
+        .logo-branding { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 900; color: #000; text-decoration: none; }
+        .logo-branding span { color: var(--journal-red); }
+
+        .nav-laptop { display: flex; gap: 30px; }
+        .nav-laptop a { text-decoration: none; color: #333; font-weight: 700; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; }
+
+        /* --- INTERACTIVE HAMBURGER --- */
+        .burger-icon { display: none; cursor: pointer; flex-direction: column; gap: 6px; z-index: 3000; }
+        .burger-icon span { width: 30px; height: 3px; background: #000; border-radius: 5px; transition: var(--transition); }
+
+        /* --- LIVING SIDEBAR (HP MODE) --- */
+        .sidebar {
+            position: fixed; top: 0; right: -100%; width: 100%; height: 100vh;
+            display: flex; flex-direction: column; align-items: center; padding: 50px 20px;
+            z-index: 2500; transition: var(--transition); overflow-y: auto;
+        }
+
+        .sidebar-bg-aura {
+            position: absolute; inset: -50%; 
+            background: linear-gradient(45deg, #ff0000, #0033ff, #ff00ff, #00ffcc);
+            background-size: 400% 400%; animation: auraCycle 3s infinite linear;
+            z-index: -2; opacity: 0.5; filter: blur(60px);
+        }
+
+        @keyframes auraCycle {
+            0% { transform: rotate(0deg); background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { transform: rotate(360deg); background-position: 0% 50%; }
+        }
+
+        .sidebar-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(15px); z-index: -1; }
+
+        /* Profile & Branding */
+        .profile-container { text-align: center; margin-bottom: 30px; color: white; }
+        .pfp-frame {
+            width: 115px; height: 115px; border-radius: 50%; border: 4px solid #fff;
+            object-fit: cover; margin-bottom: 15px; cursor: pointer;
+            box-shadow: 0 0 25px rgba(255,255,255,0.4); transition: 0.3s;
+        }
+        .pfp-frame:hover { transform: scale(1.05) rotate(5deg); }
+
+        /* Category Menu with Glow Interaction */
+        .sidebar-menu { width: 100%; max-width: 320px; }
+        .sidebar-menu a {
+            display: flex; align-items: center; gap: 15px; color: white;
+            text-decoration: none; padding: 18px; margin: 10px 0;
+            background: rgba(255,255,255,0.08); border-radius: 12px; transition: 0.3s;
+        }
+        .sidebar-menu a:active { 
+            background: white; color: black; box-shadow: 0 0 30px #fff; transform: scale(0.95); 
+        }
+
+        /* --- ARTICLE GRID --- */
+        .main-feed { padding: 120px 5% 50px; max-width: 1400px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 40px; }
+        .journal-card { background: #fff; padding: 30px; border-radius: 4px; border-left: 5px solid var(--journal-red); box-shadow: 0 5px 15px rgba(0,0,0,0.05); transition: 0.3s; }
+        .journal-card:hover { transform: translateY(-5px); }
+        .journal-card .cat { color: var(--journal-red); font-weight: 700; font-size: 0.75rem; text-transform: uppercase; }
+        .journal-card h2 { font-family: 'Playfair Display'; font-size: 1.6rem; margin: 15px 0; line-height: 1.3; }
+        .journal-card .author-tag { font-style: italic; font-size: 0.85rem; color: #666; margin-bottom: 10px; display: block; }
+        .btn-read { display: inline-block; margin-top: 20px; color: #000; font-weight: 700; text-decoration: none; border-bottom: 2px solid var(--journal-red); }
+
+        /* --- FULL ARTICLE MODAL --- */
+        .modal-article {
+            display: none; position: fixed; inset: 0; background: #fff; z-index: 5000; overflow-y: auto; padding: 50px 8%;
+        }
+        .article-body { max-width: 900px; margin: 0 auto; }
+        .article-title-big { font-family: 'Playfair Display'; font-size: 3rem; margin-bottom: 20px; line-height: 1.1; }
+        .article-meta-info { border-top: 1px solid #eee; border-bottom: 1px solid #eee; padding: 20px 0; margin-bottom: 30px; font-size: 0.9rem; color: #555; display: flex; justify-content: space-between; }
+        .article-text { font-family: 'Inter'; font-size: 1.15rem; line-height: 2; text-align: justify; color: #222; }
+
+        /* --- RATING & GRAPH --- */
+        .rating-container { margin-top: 60px; padding: 30px; background: #f9f9f9; border-radius: 10px; text-align: center; }
+        .rating-btns { display: flex; justify-content: center; gap: 30px; margin: 20px 0; }
+        .rating-btns button { border: none; background: none; font-size: 2rem; cursor: pointer; transition: 0.3s; filter: grayscale(1); }
+        .rating-btns button:active { transform: scale(1.3); }
+        .rating-btns button.active { filter: grayscale(0); }
+        
+        .graph-wrapper { width: 100%; max-width: 500px; margin: 20px auto; height: 12px; background: #ddd; border-radius: 20px; overflow: hidden; display: flex; }
+        .bar-like { background: #2ecc71; height: 100%; transition: 0.5s; }
+        .bar-dislike { background: #e74c3c; height: 100%; transition: 0.5s; }
+
+        /* --- ADMIN PANEL (887321) --- */
+        #adminVault { display: none; position: fixed; inset: 0; background: #f4f4f4; z-index: 6000; padding: 5%; overflow-y: auto; }
+        .editor-box { background: white; padding: 40px; border-radius: 15px; box-shadow: 0 20px 50px rgba(0,0,0,0.1); }
+        .input-group { margin-bottom: 20px; }
+        .input-group label { display: block; font-weight: 700; margin-bottom: 8px; }
+        .input-field { width: 100%; padding: 15px; border: 1px solid #ddd; border-radius: 8px; font-size: 1rem; }
+        textarea.input-field { height: 300px; font-family: 'Inter'; }
+        .btn-action { padding: 15px 30px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 1rem; }
+        .btn-pub { background: var(--journal-red); color: white; }
+
+        @media (max-width: 992px) {
+            .nav-laptop { display: none; }
+            .burger-icon { display: flex; }
+        }
+
+        .sidebar.active { right: 0; }
+        .burger-icon.open span:nth-child(1) { transform: rotate(45deg) translate(6px, 6px); background: #fff; }
+        .burger-icon.open span:nth-child(2) { opacity: 0; }
+        .burger-icon.open span:nth-child(3) { transform: rotate(-45deg) translate(6px, -7px); background: #fff; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <a href="#" class="logo-branding">GLOBAL<span>JOURNAL</span></a>
+        <nav class="nav-laptop">
+            <a href="#">Politik</a><a href="#">Opini</a><a href="#">Puisi</a><a href="#">Cerita</a>
+        </nav>
+        <div class="burger-icon" id="burgerBtn">
+            <span></span><span></span><span></span>
+        </div>
+    </header>
+
+    <aside class="sidebar" id="sidebarMenu">
+        <div class="sidebar-bg-aura"></div>
+        <div class="sidebar-overlay"></div>
+        
+        <div class="profile-container">
+            <img src="https://via.placeholder.com/150" id="profileDisplay" class="pfp-frame">
+            <input type="file" id="uploadPhoto" style="display:none">
+            <h2 id="ownerNameDisplay">Nama Pemilik Website</h2>
+            <p style="font-size: 0.7rem; letter-spacing: 3px; color: var(--journal-red);">CHIEF EDITOR</p>
+        </div>
+
+        <nav class="sidebar-menu">
+            <a href="#" onclick="enterVault()"><i class="fas fa-key"></i> Admin Vault 
+            <a href="#"><i class="fas fa-landmark"></i> Politik</a>
+            <a href="#"><i class="fas fa-pen-nib"></i> Opini</a>
+            <a href="#"><i class="fas fa-feather"></i> Puisi</a>
+            <a href="#"><i class="fas fa-book"></i> Cerita Pendek</a>
+        </nav>
+
+        <div style="margin-top:auto; display:flex; gap:25px; color:white; font-size:1.6rem; padding: 20px;">
+            <i class="fab fa-instagram"></i><i class="fab fa-facebook"></i><i class="fab fa-youtube"></i><i class="fas fa-envelope"></i>
+        </div>
+    </aside>
+
+    <div id="adminVault">
+        <button class="btn-action" onclick="closeVault()" style="background:#333; color:white; margin-bottom:20px;">Keluar Editor</button>
+        <div class="editor-box">
+            <h1>Professional Editorial Room</h1>
+            <div class="input-group">
+                <label>Judul Artikel</label>
+                <input type="text" id="postTitle" class="input-field" placeholder="Masukkan judul yang kuat...">
+            </div>
+            <div class="input-group">
+                <label>Nama Penulis</label>
+                <input type="text" id="postAuthor" class="input-field" placeholder="Nama lengkap penulis...">
+            </div>
+            <div class="input-group">
+                <label>Kategori</label>
+                <select id="postCat" class="input-field">
+                    <option value="Politik">Politik</option>
+                    <option value="Opini">Opini</option>
+                    <option value="Puisi">Puisi</option>
+                    <option value="Cerita">Cerita</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label>Konten Artikel (Standar Jurnal)</label>
+                <textarea id="postContent" class="input-field" placeholder="Tuliskan isi artikel dengan rapi..."></textarea>
+            </div>
+            <button class="btn-action btn-pub" onclick="saveArticle()">Publikasikan Artikel</button>
+        </div>
+        <div id="adminList" style="margin-top:40px;"></div>
+    </div>
+
+    <div id="modalArticle" class="modal-article">
+        <button class="btn-action" onclick="closeArticle()" style="background:#000; color:#fff; margin-bottom:30px;">&larr; Kembali ke Feed</button>
+        <article class="article-body">
+            <h1 id="viewTitle" class="article-title-big"></h1>
+            <div class="article-meta-info">
+                <span id="viewAuthor"></span>
+                <span id="viewDate"></span>
+            </div>
+            <div id="viewText" class="article-text"></div>
+
+            <div class="rating-container">
+                <h3>Quality Assessment</h3>
+                <div class="rating-btns">
+                    <button id="likeBtn" onclick="vote('like')"><i class="fas fa-thumbs-up"></i></button>
+                    <button id="dislikeBtn" onclick="vote('dislike')"><i class="fas fa-thumbs-down"></i></button>
+                </div>
+                <div class="graph-wrapper">
+                    <div id="likeBar" class="bar-like"></div>
+                    <div id="dislikeBar" class="bar-dislike"></div>
+                </div>
+                <p id="ratingStats" style="font-weight:bold;"></p>
+            </div>
+        </article>
+    </div>
+
+    <main class="main-feed" id="mainFeed"></main>
+
+    <script>
+        // --- LOGIC: CORE & SIDEBAR ---
+        const burgerBtn = document.getElementById('burgerBtn');
+        const sidebar = document.getElementById('sidebarMenu');
+        const pfp = document.getElementById('profileDisplay');
+        const fileInput = document.getElementById('uploadPhoto');
+
+        burgerBtn.addEventListener('click', () => {
+            burgerBtn.classList.toggle('open');
+            sidebar.classList.toggle('active');
+            document.body.style.overflow = sidebar.classList.contains('active') ? 'hidden' : 'auto';
+        });
+
+        pfp.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', function() {
+            const reader = new FileReader();
+            reader.onload = e => {
+                pfp.src = e.target.result;
+                localStorage.setItem('admin_pfp', e.target.result);
+            };
+            reader.readAsDataURL(this.files[0]);
+        });
+
+        // --- LOGIC: DATABASE & ARTICLE ---
+        let articles = JSON.parse(localStorage.getItem('journal_db')) || [];
+        let currentViewingId = null;
+
+        function enterVault() {
+            const code = prompt("Masukkan Kode Akses Editor:");
+            if(code === "887321") {
+                document.getElementById('adminVault').style.display = 'block';
+                renderAdminList();
+            } else { alert("Akses Ditolak!"); }
+        }
+
+        function closeVault() { document.getElementById('adminVault').style.display = 'none'; }
+
+        function saveArticle() {
+            const title = document.getElementById('postTitle').value;
+            const author = document.getElementById('postAuthor').value;
+            const cat = document.getElementById('postCat').value;
+            const content = document.getElementById('postContent').value;
+
+            if(!title || !author || !content) return alert("Mohon lengkapi semua bidang!");
+
+            const newArticle = {
+                id: Date.now(), title, author, cat, content,
+                date: new Date().toLocaleDateString('id-ID', { year:'numeric', month:'long', day:'numeric' }),
+                likes: 0, dislikes: 0
+            };
+
+            articles.unshift(newArticle);
+            localStorage.setItem('journal_db', JSON.stringify(articles));
+            renderFeed();
+            closeVault();
+            alert("Artikel berhasil dipublikasikan!");
+            
+            // Clear inputs
+            document.getElementById('postTitle').value = '';
+            document.getElementById('postContent').value = '';
+        }
+
+        function renderFeed() {
+            const feed = document.getElementById('mainFeed');
+            feed.innerHTML = articles.map(art => `
+                <div class="journal-card">
+                    <span class="cat">${art.cat}</span>
+                    <h2>${art.title}</h2>
+                    <span class="author-tag">Oleh: ${art.author}</span>
+                    <p style="color:#555; font-size:0.9rem;">${art.content.substring(0, 120)}...</p>
+                    <a href="javascript:void(0)" onclick="openArticle(${art.id})" class="btn-read">Selengkapnya</a>
+                </div>
+            `).join('');
+        }
+
+        function renderAdminList() {
+            const list = document.getElementById('adminList');
+            list.innerHTML = `<h3>Manage Articles</h3>` + articles.map(art => `
+                <div style="background:#fff; padding:15px; margin-top:10px; display:flex; justify-content:space-between; align-items:center; border-radius:8px;">
+                    <span>${art.title}</span>
+                    <button onclick="deleteArt(${art.id})" style="color:red; border:none; background:none; cursor:pointer;"><i class="fas fa-trash"></i> Hapus</button>
+                </div>
+            `).join('');
+        }
+
+        function deleteArt(id) {
+            if(confirm("Hapus artikel ini selamanya?")) {
+                articles = articles.filter(a => a.id !== id);
+                localStorage.setItem('journal_db', JSON.stringify(articles));
+                renderFeed();
+                renderAdminList();
+            }
+        }
+
+        // --- LOGIC: READING & RATING ---
+        function openArticle(id) {
+            const art = articles.find(a => a.id === id);
+            currentViewingId = id;
+            document.getElementById('viewTitle').innerText = art.title;
+            document.getElementById('viewAuthor').innerText = "Penulis: " + art.author;
+            document.getElementById('viewDate').innerText = art.date;
+            document.getElementById('viewText').innerText = art.content;
+            
+            updateRatingUI(art);
+            document.getElementById('modalArticle').style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeArticle() {
+            document.getElementById('modalArticle').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        function vote(type) {
+            const art = articles.find(a => a.id === currentViewingId);
+            if(type === 'like') art.likes++;
+            else art.dislikes++;
+            
+            localStorage.setItem('journal_db', JSON.stringify(articles));
+            updateRatingUI(art);
+        }
+
+        function updateRatingUI(art) {
+            const total = art.likes + art.dislikes;
+            const lp = total === 0 ? 50 : (art.likes / total) * 100;
+            const dp = total === 0 ? 50 : (art.dislikes / total) * 100;
+
+            document.getElementById('likeBar').style.width = lp + "%";
+            document.getElementById('dislikeBar').style.width = dp + "%";
+            document.getElementById('ratingStats').innerText = `Kualitas Publikasi: ${Math.round(lp)}% Positif`;
+        }
+
+        window.onload = () => {
+            const savedPfp = localStorage.getItem('admin_pfp');
+            if(savedPfp) pfp.src = savedPfp;
+            renderFeed();
+        };
+    </script>
+</body>
+</html>
